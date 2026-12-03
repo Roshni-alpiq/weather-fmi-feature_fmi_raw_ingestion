@@ -1,0 +1,4 @@
+include:
+    - project: 'alpiq/reference-and-templates/alpiq-reference-project'
+      ref: 'main'
+      file: 'config/cicd-quality-ci.yml'

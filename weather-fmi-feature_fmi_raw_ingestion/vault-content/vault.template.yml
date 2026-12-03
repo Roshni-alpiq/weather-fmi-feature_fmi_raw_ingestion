@@ -1,0 +1,21 @@
+## Note: commented lines with double curly braces will still be rendered and can throw errors if these keys are not defined.
+## Therefore, in comments these have been swapped for [[ ]].
+## If uncommenting a line, please change these back to double cirly braces
+
+## The default configuration here uses a single user account (defined from SNOWFLAKE.SOLE.USERNAME)
+## for all sections i.e. a single username which will change to different roles for different functions.
+
+SNOWFLAKE:
+  ACCOUNT: "{{ SNOWFLAKE.ACCOUNT }}"
+  USERNAME: "{{ SNOWFLAKE.USERNAME }}"
+  ROLE: "{{ SNOWFLAKE.ROLE }}"
+  WAREHOUSE: "{{ SNOWFLAKE.WAREHOUSE }}"
+  DATABASE: "{{ SNOWFLAKE.DATABASE }}"
+  SCHEMA: "{{ SNOWFLAKE.SCHEMA }}"
+  KEY_PAIR: |-
+    {{ SNOWFLAKE.KEY_PAIR | indent(4, blank=False) }}
+  KEY_PASSPHRASE: "{{ SNOWFLAKE.KEY_PASSPHRASE }}"
+
+GITLAB:
+  SECURITY:
+    TOKEN: DATAOPS_VAULT(GITLAB.SECURITY.TOKEN)

@@ -1,0 +1,14 @@
+
+Ingest FMI to S3:
+  extends:
+    - .base_job__ingest_api_to_s3
+
+  before_script:                                           
+    - pip install -r $FMI_JOB_DIR/requirements.txt  
+  variables:
+    # Own variable name: the base job uses SPECIFIED_PATH for its own script, so don't override that
+    FMI_JOB_DIR: $CI_PROJECT_DIR/pipelines/includes/local_includes/job__ingest_fmi_to_s3
+    SOURCE_CONNECTION_CONFIG_PATH: $FMI_JOB_DIR/connections.yml
+    SOURCE_ENDPOINT_CONFIG_PATH: $FMI_JOB_DIR/endpoints.yml
+    INPUT_JSON_PATH: $FMI_JOB_DIR/input.json
+    GENERATE_INPUT_SCRIPT_PATH: $FMI_JOB_DIR/generate_input.py   # optional, skipped if the file doesn't exist

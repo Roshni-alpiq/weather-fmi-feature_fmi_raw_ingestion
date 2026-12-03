@@ -1,0 +1,60 @@
+name: weather_fmi_cdm
+version: "0.1"
+config-version: 2
+profile: weather_fmi_cdm
+
+# dbt on Athena (dbt-athena-community 1.7.x). Run by pipelines/includes/local_includes/job__build_fmi_cdm.
+# Layers (see docs/cdm/README.md):
+#   tl      : ephemeral parsing of the raw PSA table (no object created)
+#   cdm     : d_fmi_weather_series, f_fmi_weather_observation -> internal Glue DB (AWS_GLUE_DATABASE)
+#   dp      : fmi_weather_series, fmi_weather_observation views -> data product Glue DB (AWS_GLUE_DATA_PRODUCT_DATABASE)
+# "sources" holds sources_schema.yml (psa.psa_fmi_raw_v1); without it dbt cannot resolve source('psa', 'psa_fmi_raw_v1')
+model-paths: [models, sources]
+seed-paths: [seeds]
+test-paths: [tests]
+macro-paths: [macros]
+
+models:
+  weather_fmi_cdm:
+    +on_schema_change: fail
+    tl:
+      +materialized: ephemeral
+    cdm:
+      +materialized: table
+      +table_type: iceberg
+      +format: parquet
+      +tags: [cdm]
+    dp:
+      +materialized: view
+      # Output port = views in the data product Glue database (dp__...). Consumers read only there.
+      +schema: "{{ env_var('AWS_GLUE_DATA_PRODUCT_DATABASE') }}"
+      +tags: [dp]
+
+seeds:
+  weather_fmi_cdm:
+    +tags: [seed]
+    ref_fmi_station_reference:
+      +column_types:
+        location_wmo_id: string
+        location_fmi_id: string
+        location_country: string
+        location_zone: string
+        location_name: string
+        location_name_fi: string
+        latitude: double
+        longitude: double
+    ref_fmi_value_mapping:
+      +column_types:
+        attribute: string
+        source_value: string
+        common_value: string
+    # AWB mapping input: location of the mapping is still TBD (task 5). Internal only - NOT part of the
+    # output port. legacy_ts_id stays empty until it is looked up in AWB.
+    ref_fmi_awb_series_mapping_seed:
+      +column_types:
+        alpiq_series_name: string
+        legacy_system: string
+        legacy_path: string
+        legacy_ts_id: bigint
+        is_canonical: boolean
+        status: string

@@ -1,0 +1,35 @@
+# version: 2
+# 
+# models:
+# 
+#   - name: dummy_data
+#     config:
+#       schema: <some_schema>
+#     schema: <some_schema>
+#     tags:
+#       - example
+#     tables:
+#       - name: dummy_animals
+#         description: "A Dummy Animals"
+#         config:
+#           schema: <some_schema>
+#         schema: <some_schema>
+#         columns:
+# 
+#           - name: ID
+#             description: "The primary key for this table"
+#             data_tests:
+#               - unique
+#               - not_null
+# 
+#           - name: SPECIE
+#             description: "The name of animal specie"
+#             tests:
+#               - not_null
+# 
+#           - name: NAME
+#             description: "Simple name of Dummy Animal"
+#             data_type: varchar(50)
+#             quote: true
+#             data_tests:
+#               - not_null

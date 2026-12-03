@@ -1,0 +1,19 @@
+# Config for the official base_job__ingest_s3_to_iceberg. The target tables must already exist
+# (job__create_iceberg_tables) and have the 8 columns that job writes.
+
+_defaults:
+  s3_bucket: ${TEAM_S3_BUCKET}
+  iceberg_output_database: ${AWS_GLUE_DATABASE}
+  source_env: ${BRANCHED_ENV_NAME_SNAKECASE}
+  append: true
+  chunksize_mb: 10
+
+psa_fmi_raw_v1:
+  # Raw JSON written by job__ingest_fmi_to_s3.
+  s3_prefix: ${DATA_PRODUCT_NAME_SNAKECASE}/${BRANCHED_ENV_NAME_SNAKECASE}/src/
+  s3_file_pattern: "*.json"
+  iceberg_output_tablename: psa_fmi_raw_v1
+  source_name: fmi_raw
+  enabled: true
+
+

@@ -1,0 +1,16 @@
+Run Gitlab Script:
+  extends:
+    - .agent_tag
+  stage: Data Ingestion  # This should be adjusted based on type of script
+  image: $DATAOPS_PYTHON3_11_RUNNER_IMAGE
+  variables:
+    SPECIFIED_PATH: $CI_PROJECT_DIR/pipelines/includes/local_includes/job__run_gitlab_script
+    DATAOPS_RUN_PYTHON_SCRIPT: $SPECIFIED_PATH/job__run_gitlab_script.py
+    GITLAB_REPOSITORY_URL: https://gitlab.com/alpiq_cicd/it_data_system_integration/data-analytics/data-platform/pocs/matejs-include-source
+    GITLAB_REF: main
+    GITLAB_FILE: hello_world.py
+    MESSAGE: Hello World from DataOps.Live!
+  script:
+    - /dataops
+  # icon: ${GIT_ICON}
+  icon: https://gitlab.com/uploads/-/system/group/avatar/66788746/gitlab.png?width=48

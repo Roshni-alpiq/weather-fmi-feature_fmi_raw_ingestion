@@ -1,0 +1,28 @@
+Load FMI to Iceberg:
+  # Loads the raw JSON from S3 into the registered Iceberg table (official base job).
+  extends:
+    - .base_job__ingest_s3_to_iceberg
+  # Same trigger as the other FMI jobs: automatic on dev, manual (click play) elsewhere.
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "dev"'
+      when: on_success
+    - when: manual
+      allow_failure: true
+  # After Data Historization (tables registered), before Data Transformation (dbt).
+  needs:
+    - job: "Initialise Pipeline"
+      artifacts: true
+    - job: "Create FMI Iceberg tables"
+      artifacts: true
+  stage: Data Historization
+  variables:
+    S3_INGESTION_CONFIG_PATH: $CI_PROJECT_DIR/pipelines/includes/local_includes/job__load_fmi_s3_to_iceberg/s3_ingestion.yml
+    # Placeholder: the job trait only checks that DATAOPS_API_TOKEN is non-empty. The token is
+    # used to look up the last successful pipeline start, which is set below instead, so the
+    # API is never called. Replace with a real token to get incremental loading.
+    DATAOPS_API_TOKEN: "not-used"
+    # TEMPORARY, first load: the job only reads files modified after the last successful run.
+    # With no earlier successful run it would default to "now" and skip everything. Setting it
+    # to the epoch loads all files, and every re-run appends them again (duplicates).
+    # Remove this line to switch to incremental loading.
+    LAST_SUCCESSFUL_PIPELINE_START: "1970-01-01T00:00:00Z"

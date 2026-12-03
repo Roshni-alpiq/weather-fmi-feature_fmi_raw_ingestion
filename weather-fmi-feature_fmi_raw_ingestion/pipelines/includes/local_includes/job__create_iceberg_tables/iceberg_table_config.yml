@@ -1,0 +1,50 @@
+# PSA table for raw FMI deliveries. Columns mirror exactly what
+# base_job__ingest_ftp_to_iceberg/_iceberg.py::IcebergRow writes - do not rename them.
+# DATA holds the untouched file content (JSON doc, JSON-lines array, or CSV rows as JSON).
+psa_fmi_raw_v1:
+  glue_database: ${AWS_GLUE_DATABASE}
+  description: "PSA - raw FMI weather files ingested 1:1 from the FMI API (no transformations)"
+  s3_table_url: s3://${TEAM_S3_BUCKET}/${DATA_PRODUCT_NAME_SNAKECASE}/${BRANCHED_ENV_NAME_SNAKECASE}/sources/fmi/psa/psa_fmi_raw_v1
+  fields:
+    sys_loadid:
+      field_id: 1
+      field_type: LongType
+      required: False
+      doc: "Load id (pipeline creation timestamp as YYYYMMDDHHMMSS)"
+    sys_datasource:
+      field_id: 2
+      field_type: StringType
+      required: False
+      doc: "Connection key of the source (fmi)"
+    sys_loaded_from:
+      field_id: 3
+      field_type: StringType
+      required: False
+      doc: "Human readable source name"
+    sys_source_env:
+      field_id: 4
+      field_type: StringType
+      required: False
+      doc: "Source environment (PROD / DEV)"
+    sys_loaded_format:
+      field_id: 5
+      field_type: StringType
+      required: False
+      doc: "Serialisation format of DATA (always JSON)"
+    s3_location:
+      field_id: 6
+      field_type: StringType
+      required: False
+      doc: "S3 URL of the raw file backup"
+    source_modified_at:
+      field_id: 7
+      field_type: TimestampType
+      required: False
+      doc: "S3 last-modified timestamp of the raw file (UTC)"
+    data:
+      field_id: 8
+      field_type: StringType
+      required: False
+      doc: "Raw file content serialised as JSON"
+  partition_by:
+    - day(source_modified_at)

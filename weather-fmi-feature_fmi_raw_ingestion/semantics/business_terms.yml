@@ -1,0 +1,11 @@
+########################################################################################################
+##    This file declares common business terms that correlate to the data fields included in any      ##
+##    of the data product assets or tables. The business term is then mapped to all relevant          ##
+##    tables and columns (relationships). Synonyns are also declared to identify any predicted        ##
+##    terminology that has the same meaning. This metadata is used in addition to the schema          ##
+##    definitions, table and columnn descriptions to provide context for AI search capability.        ##
+##    The more complete the semantics are, the more accurate the results will be with natural         ##
+##    language search.                                                                                ##
+##                                                                                                    ##
+##    https://alpiqdigital.atlassian.net/wiki/spaces/DataPlatfo/pages/50259230724/Business+Terms      ##                                                                   ##
+########################################################################################################

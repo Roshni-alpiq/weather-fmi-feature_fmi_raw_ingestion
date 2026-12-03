@@ -1,0 +1,21 @@
+Create FMI Iceberg tables:
+  # Registers the Glue/Iceberg tables for FMI (see iceberg_table_config.yml).
+  # Creates missing tables and applies schema/partition updates; it does not load data.
+  # Runs after ingestion so the S3 locations exist before the tables are registered.
+  extends:
+    - .base_job__create_iceberg_tables
+  # Same trigger as the ingestion job: automatic on dev, manual (click play) elsewhere,
+  # so feature branches don't create Glue databases/tables on every push.
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "dev"'
+      when: on_success
+    - when: manual
+      allow_failure: true
+  needs:
+    - job: "Initialise Pipeline"
+      artifacts: true
+    - job: "Ingest FMI to S3"
+      artifacts: true
+  stage: Data Historization
+  variables:
+    ICEBERG_TABLE_CONFIG_PATH: $CI_PROJECT_DIR/pipelines/includes/local_includes/job__create_iceberg_tables/iceberg_table_config.yml

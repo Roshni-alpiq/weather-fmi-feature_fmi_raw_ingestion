@@ -1,0 +1,21 @@
+# This file represents DBT profiles file, which is used by MATE
+# https://docs.getdbt.com/docs/core/connect-data-platform/connection-profiles)
+
+
+athena:
+  target: "{{ env.ENVIRONMENT_NAME_LOWERCASE }}"
+  outputs:
+    {{ env.ENVIRONMENT_NAME_LOWERCASE }}:
+      type: athena
+      s3_data_dir: "s3://{{ env.TEAM_S3_BUCKET }}/{{ env.DATA_PRODUCT_NAME_SNAKECASE }}/{{ env.BRANCHED_ENVIRONMENT_NAME_SNAKECASE }}/transformations"
+      s3_staging_dir: "{{ env.AWS_ATHENA_QUERY_RESULT_S3_LOCATION }}"
+      s3_data_naming: table_unique
+      region_name: "{{ env.AWS_REGION }}"
+{% if env.AWS_ATHENA_WORKGROUP %}      work_group: "{{ env.AWS_ATHENA_WORKGROUP }}"
+{% endif %}      # Empty: models and seeds set their own schema (the Glue databases).
+      schema: ""
+      database: awsdatacatalog
+      threads: 2
+      num_retries: 3
+      num_boto3_retries: 5
+

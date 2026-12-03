@@ -1,0 +1,23 @@
+{
+    "name": "Devcontainer",
+    "containerUser": "root",
+    "mounts": [
+        "source=${localEnv:HOME}${localEnv:USERPROFILE}/.ssh,target=/root/.ssh/,type=bind"
+    ],
+    "build": {
+        "dockerfile": "dockerfiles/Dockerfile"
+    },
+    "runArgs": [
+        "--env-file",
+        "${localWorkspaceFolder}/.devcontainer/.env"
+    ],
+    "containerEnv": {
+        "CI_PROJECT_DIR": "${containerWorkspaceFolder}",
+         "SHELL": "/bin/bash"
+    },
+    "workspaceFolder": "/builds/alpiq/data-platform/${localWorkspaceFolderBasename}",
+    "workspaceMount": "type=bind,source=${localWorkspaceFolder},target=${containerWorkspaceFolder}",
+    "customizations": {},
+    "remoteUser": "root",
+    "postCreateCommand": ". ${containerWorkspaceFolder}/.devcontainer/on_create_command.sh"
+}

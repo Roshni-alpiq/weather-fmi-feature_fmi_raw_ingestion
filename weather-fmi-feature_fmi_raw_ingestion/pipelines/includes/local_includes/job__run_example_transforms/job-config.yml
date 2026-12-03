@@ -1,0 +1,15 @@
+"Example Transformation":
+  extends:
+    - .modelling_and_transformation_base
+    - .agent_tag
+  stage: "Data Transformation"
+  image: $DATAOPS_TRANSFORM_RUNNER_IMAGE
+  variables:
+    # https://docs.dataops.live/docs/orchestration/transform-orchestrator/#supported-parameters
+    TRANSFORM_ACTION: RUN
+    DATABASE_PROFILE: snowflake
+    DATABASE_TARGET: $ENVIRONMENT_NAME_LOWERCASE
+    TRANSFORM_EXTRA_PARAMS_BEFORE: -d
+  script:
+    - /dataops
+  icon: ${TRANSFORM_ICON}

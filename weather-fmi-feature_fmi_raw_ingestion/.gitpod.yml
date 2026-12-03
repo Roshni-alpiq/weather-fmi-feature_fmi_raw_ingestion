@@ -1,0 +1,50 @@
+env:
+  REFERENCE_PROJECTS_PATH: ${REPO_ROOT}/reference-projects
+  _ENV_INITIALIZATION_SCRIPT_PATH: ${REPO_ROOT}/.localdev
+  _DEVREADY_INITIALIZATION_SCRIPT_PATH: ${_ENV_INITIALIZATION_SCRIPT_PATH}/devready
+tasks:
+  - name: Clone .localdev Files
+    env:
+        TMP_LOCATION: /tmp/alpiq-reference-project
+    command: |
+      if [ -e "${REPO_ROOT}/.localdev" ]; then
+          echo "Folder .localdev already exists. Exiting..." &&
+          gp sync-done 'Clone .localdev Files' &&
+          exit
+      fi
+      echo "Cloning .localdev from alpiq-reference-project|main" &&
+      git clone https://app.dataops.live/alpiq/reference-and-templates/alpiq-reference-project.git ${TMP_LOCATION} &&
+      mv "${TMP_LOCATION}/.localdev" "${_ENV_INITIALIZATION_SCRIPT_PATH}" &&
+      rm -rf "${TMP_LOCATION}" &&
+      gp sync-done 'Clone .localdev Files' &&
+      exit
+
+  - name: Install saml2aws
+    env:
+      SAML2AWS_VERSION: '2.36.18'
+    init: |
+      gp sync-await 'Clone .localdev Files' &&
+      wget -c https://github.com/Versent/saml2aws/releases/download/v${SAML2AWS_VERSION}/saml2aws_${SAML2AWS_VERSION}_linux_amd64.tar.gz -O - | tar -xzv -C ~/.local/bin &&
+      chmod u+x ~/.local/bin/saml2aws &&
+      echo "source ${_DEVREADY_INITIALIZATION_SCRIPT_PATH}/_initialize_saml2aws_variables.sh" >> ~/.bashrc &&
+      gp sync-done 'Install saml2aws' &&
+      exit
+
+  - name: Create Aliases
+    env:
+      ALIAS_INITIALIZE_CMD: "alias alpiq_initialize='source ${_DEVREADY_INITIALIZATION_SCRIPT_PATH}/alpiq_initialize.sh'"
+      RESOLVE_DBT_TEMPLATES: "alias resolve_dbt_templates='dataops-render render-dir --dir=${REPO_ROOT}/dataops --overwrite'"
+    command: |
+      gp sync-await 'Clone .localdev Files' &&
+      gp sync-await 'Install saml2aws' &&
+      echo "${ALIAS_INITIALIZE_CMD}" >> ~/.bashrc &&
+      echo "${RESOLVE_DBT_TEMPLATES}" >> ~/.bashrc &&
+      exit
+
+  # - name: Install Python 3.11.10
+  #   init: pyenv install 3.11.10 && pyenv virtualenv 3.11.10 python311
+  #   command: pyenv activate python311
+
+  # - name: Install Python 3.12.7
+  #   init: pyenv install 3.12.7 && pyenv virtualenv 3.12.7 python312
+  #   command: pyenv activate python312

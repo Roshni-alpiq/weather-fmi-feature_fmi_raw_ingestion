@@ -1,0 +1,17 @@
+include:
+
+  # Custom reference project  link
+  - project: alpiq/reference-and-templates/alpiq-reference-project
+    ref: main
+    file: /config/base_bootstrap.yml
+
+  # Custom variables to declare / overwrite.
+  - /pipelines/includes/config/variables.yml
+
+  # Custom reference project team-specific variables.
+  - project: alpiq/reference-and-templates/alpiq-reference-project
+    ref: main
+    file: /config/team_variables.yml
+
+  # Custom stages to declare / overwrite.
+  - /pipelines/includes/config/stages.yml

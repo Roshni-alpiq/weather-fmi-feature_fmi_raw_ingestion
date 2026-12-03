@@ -1,0 +1,5 @@
+alpiq_series_name,legacy_system,legacy_path,legacy_ts_id,is_canonical,status
+TEMPERATURE.02917.OBS.FMI.H,AWB,/AWB/MDC-RT/data/fi/fmi/observation/hourly/101570/Air temperature,13226038,true,
+TEMPERATURE.02917.OBS.FMI.H,PGTS,/pgobj/ts1d-async/fi/fmi/observation/hourly/101570/Air temperature,,false,
+TEMPERATURE.02974.OBS.FMI.H,AWB,/AWB/MDC-RT/data/fi/fmi/observation/hourly/100968/Air temperature,,true,
+TEMPERATURE.02974.OBS.FMI.H,PGTS,/pgobj/ts1d-async/fi/fmi/observation/hourly/100968/Air temperature,,false,

@@ -1,0 +1,24 @@
+## Step 3 - FMI layer: dbt on Athena builds Weather Series + Weather Observation Value from psa_fmi_raw
+## and publishes the output port views (see job__build_fmi_cdm.py).
+Build FMI CDM:
+  extends:
+    - .agent_tag
+    - .job_trait__default
+  stage: Data Transformation
+  # dbt-athena 1.9 needs Python >= 3.9; keep the same 3.11 runner as the ingestion
+  image: $DATAOPS_PYTHON3_11_RUNNER_IMAGE
+  needs:
+    - Initialise Pipeline
+    # `needs` bypasses stage order: without this the build could start before the new files are in the PSA table.
+    # optional: this build may also be used in pipelines that omit the ingestion config.
+    - job: Load FMI to Iceberg
+      optional: true
+  variables:
+    SPECIFIED_PATH: ${CI_PROJECT_DIR}/pipelines/includes/local_includes/job__build_fmi_cdm
+    DATAOPS_RUN_PYTHON_SCRIPT: ${SPECIFIED_PATH}/job__build_fmi_cdm.py
+    # DBT_FULL_REFRESH: "true"   # rebuild the Iceberg tables from scratch
+    # DBT_SKIP_TESTS: "true"
+    # AWS_ATHENA_WORKGROUP: ""   # default: dp__weather__weather_fmi__<env> (feature branches: shared workgroup)
+  script:
+    - /dataops
+  icon: ${PYTHON_ICON}

@@ -1,0 +1,23 @@
+# Reference project specifies large amount of pre-defined stages.
+# Feel free to use only some of them or create new ones.
+
+stages:
+  - Rules Check
+  - Pipeline Initialisation # Reserved. Do not remove.
+  - Vault Initialisation # Reserved. Do not remove.
+  - Snowflake Setup # reserved
+  - Version
+  - Test
+  - Tag
+  - Security
+  - Artifact Creation
+  - Data Ingestion
+  - Data Historization
+  - Data Transformation
+  - Data Product Assets
+  - Data Quality Checks
+  - Sync DP Catalogs
+  - Generate Semantic Model
+  - Publish Output Port to Catalog
+  - Generate Docs # reserved
+  - Clean Up # reserved

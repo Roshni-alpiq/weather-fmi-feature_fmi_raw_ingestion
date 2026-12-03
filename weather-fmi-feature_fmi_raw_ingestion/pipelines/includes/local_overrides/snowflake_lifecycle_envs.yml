@@ -1,0 +1,38 @@
+## Block the standard setup job from running as-is
+Set Up Snowflake:
+  rules:
+    - when: never
+
+Set Up Snowflake (PROD/QA):
+  extends:
+    - Set Up Snowflake
+    - .running_on_master_or_qa
+  environment:
+    name: $CI_COMMIT_REF_NAME
+    url: "$SNOWSIGHT_URL/#/data/databases/$DATAOPS_DATABASE"
+
+Set Up Snowflake (DEV):
+  extends:
+    - Set Up Snowflake
+    - .running_on_dev
+  environment:
+    name: $CI_COMMIT_REF_NAME
+    url: "$SNOWSIGHT_URL/#/data/databases/$DATAOPS_DATABASE"
+    on_stop: Tear Down Snowflake
+
+Set Up Snowflake (Feature):
+  extends:
+    - Set Up Snowflake
+    - .not_running_on_master_or_qa_or_dev
+  environment:
+    name: $CI_COMMIT_REF_NAME
+    url: "$SNOWSIGHT_URL/#/data/databases/$DATAOPS_DATABASE"
+    on_stop: Tear Down Snowflake
+    auto_stop_in: 5 days
+
+Tear Down Snowflake:
+  variables:
+    GIT_STRATEGY: none
+  environment:
+    name: $CI_COMMIT_REF_NAME
+    action: stop

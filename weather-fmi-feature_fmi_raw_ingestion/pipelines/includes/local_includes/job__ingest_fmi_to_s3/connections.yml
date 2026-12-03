@@ -1,0 +1,5 @@
+
+fmi_api:
+  full_name: "FMI - Finnish Meteorological Institute Weather API"
+  base_url: "https://opendata.fmi.fi"
+  source_env: "PROD"

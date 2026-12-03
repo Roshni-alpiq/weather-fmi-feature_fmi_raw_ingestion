@@ -1,0 +1,39 @@
+variables:
+  # For full list of project level variables see https://docs.dataops.live/docs/concepts/project-settings/
+
+  # Available variables coming from reference project:
+  #
+  # ENVIRONMENT_NAME: PROD
+  # ENVIRONMENT_NAME_LOWERCASE: prod
+  # DATA_PRODUCT_TECHNICAL_NAME: TEAM_NAME__DATA_PRODUCT
+  # DATA_PRODUCT_TECHNICAL_NAME_KEBABCASE: team-name--data-product
+  # DATA_PRODUCT_TECHNICAL_NAME_SNAKECASE: team_name__data_product
+ #
+  # This variable dictates, what reference project will be cloned inside pipeline job
+  DATAOPS_EXTRA_REFERENCE_PROJECTS: https://${REFERENCE_PROJECT_DEPLOY_TOKEN_USERNAME}:${REFERENCE_PROJECT_DEPLOY_TOKEN_PASSWORD}@app.dataops.live/alpiq/reference-and-templates/alpiq-reference-project.git|main
+
+  TEAM_NAME: WEATHER
+  TEAM_NAME_KEBABCASE: weather
+  TEAM_NAME_SNAKECASE: weather
+
+  DATA_PRODUCT_NAME: WEATHER_FMI
+  DATA_PRODUCT_NAME_KEBABCASE: weather-fmi
+  DATA_PRODUCT_NAME_SNAKECASE: weather_fmi
+
+  ## Disables database automatic provisioning of feature branch.
+  OMIT_SNOWFLAKE_FEATURE_PROVISIONING: 1
+
+  # Because of initialization scripts in DevReady, cannot be higher than 1.7
+  DATAOPS_FEATURE_MATE_DBT_VERSION: "1.7"
+
+  DEVREADY_USE_DBT: 1
+  DEVREADY_USE_DBT_ATHENA: 0
+
+  ## See https://docs.dataops.live/docs/concepts/project-settings/
+  #  DATAOPS_DEBUG: 1  # EXPOSES PASSWORDS and SECRETS IN LOGS!
+
+  ## See https://docs.dataops.live/docs/pipelines/pipeline-parameters#dataops-debug/
+  # DATAOPS_SOLE_DEBUG: 1  # EXPOSES PASSWORDS and SECRETS IN LOGS!
+
+  ## https://docs.dataops.live/docs/sole/user-guide/state-management#state-reset/
+  # LIFECYCLE_STATE_RESET: 1

@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: psa
+    description: Raw (PSA) layer of the FMI data product, written by job__ingest_fmi_to_s3 (psa_fmi_raw_v1). Internal only.
+    schema: "{{ env_var('AWS_GLUE_DATABASE') }}"
+    tables:
+      - name: psa_fmi_raw_v1
+        description: "FMI JSON files 1:1 (one object per station with an observations array)."
+        columns:
+          - name: sys_loadid
+          - name: sys_datasource
+          - name: s3_location
+          - name: source_modified_at
+          - name: data

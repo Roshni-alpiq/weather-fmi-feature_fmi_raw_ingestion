@@ -1,0 +1,24 @@
+# FMI Weather API Endpoint Configuration
+
+_defaults:
+  connection: fmi_api              # Connection defined elsewhere (connections.yml)
+  http_method: GET
+
+
+# Endpoint for FMI observations
+fmi_api:                    # Changed from "latest_update_data"
+
+  # FMI WFS API path (relative to base_url in connection)
+  # The full URL will be: https://opendata.fmi.fi (from connection config)
+  endpoint: /wfs                              # Relative path
+
+  # S3 output configuration
+  s3_output_location: s3://${TEAM_S3_BUCKET}/${DATA_PRODUCT_NAME_SNAKECASE}/${BRANCHED_ENV_NAME_SNAKECASE}/src/
+  s3_output_filename: "FMI_Weather_Hourly_data_{load_id}_{sequence}.json"
+  
+
+  # Disable HTTP calls - we already fetched and parsed in generate_input.py
+  enabled: false
+
+
+   

@@ -1,0 +1,14 @@
+include:
+  - /pipelines/includes/bootstrap.yml
+  
+  - /pipelines/includes/local_includes/job__ingest_fmi_to_s3/job-config.yml
+  - /pipelines/includes/local_includes/job__create_iceberg_tables/job-config.yml
+  - /pipelines/includes/local_includes/job__load_fmi_s3_to_iceberg/job-config.yml
+  #- /pipelines/includes/local_includes/job__create_dp_iceberg_tables/job-config.yml
+  - /pipelines/includes/local_includes/job__build_fmi_cdm/job-config.yml
+  #- /pipelines/includes/local_includes/data_product_assets/job__create_port_views/job-config.yml
+
+variables:
+  # Run the AWS provisioning job on feature branches so the feature Glue databases exist.
+  # Set here (not in variables.yml) so it only applies to this pipeline.
+  OMIT_AWS_FEATURE_PROVISIONING: "0"

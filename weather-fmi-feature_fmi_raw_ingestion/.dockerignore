@@ -1,0 +1,6 @@
+**/reference-projects
+**/.localdev
+**/.pyenv_mirror
+**/.vscode-remote
+**/state
+/.devcontainer/.env

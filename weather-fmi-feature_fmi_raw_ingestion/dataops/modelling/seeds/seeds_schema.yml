@@ -1,0 +1,31 @@
+version: 2
+
+seeds:
+  - name: ref_fmi_value_mapping
+    description: "Source value -> common allowed value (CDM_Common_Allowed_Values, sheet Vendor Mapping). Internal."
+    columns:
+      - name: attribute
+        data_tests: [not_null]
+      - name: source_value
+        data_tests: [not_null]
+      - name: common_value
+        data_tests: [not_null]
+  - name: ref_fmi_station_reference
+    description: "Station attributes the FMI source does not carry reliably (WMO id, country, names, zone). One row per WMO id. Internal."
+    columns:
+      - name: location_wmo_id
+        data_tests: [unique, not_null]
+      - name: location_fmi_id
+        data_tests: [unique, not_null]
+  - name: ref_fmi_awb_series_mapping_seed
+    description: "Input of the AWB mapping (series name + legacy aliases). Location of the mapping is TBD, internal only."
+    columns:
+      - name: alpiq_series_name
+        data_tests: [not_null]
+      - name: legacy_system
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['AWB', 'PGTS']
+      - name: legacy_path
+        data_tests: [unique, not_null]

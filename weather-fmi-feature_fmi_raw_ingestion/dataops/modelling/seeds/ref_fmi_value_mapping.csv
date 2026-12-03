@@ -1,0 +1,6 @@
+attribute,source_value,common_value
+parameter,TA_PT1H_AVG,TEMPERATURE
+measure_type,TA_PT1H_AVG,OBS
+resolution,PT1H,H
+unit,degC,degC
+source_timezone,utc,UTC

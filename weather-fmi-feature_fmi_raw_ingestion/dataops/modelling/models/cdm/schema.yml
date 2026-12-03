@@ -1,0 +1,304 @@
+version: 2
+# rules marked OPEN need confirmation.
+models:
+  - name: d_fmi_weather_series
+    description: "Weather Series (CDM): one row per FMI series. Internal CDM layer (BUS), read via output port fmi_weather_series."
+    config:
+      persist_docs: {relation: true, columns: true}
+    columns:
+      - name: sys_key
+        description: "Surrogate key of one version of a series row."
+        data_type: varchar
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "SHA-256 of the Series ID components and valid_from, stored as a hexadecimal string."
+          rule_origin: "Alpiq key standard"
+        data_tests:
+          - unique
+          - not_null
+      - name: sys_bkey
+        description: "Stable business key of the series (alpiq_series_id)."
+        data_type: varchar
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Alpiq key standard (Athena): concat_ws('||', parameter, location_wmo_id, measure_type, provider, resolution), each cast to VARCHAR. Readable and deterministic. Key of the value table."
+          rule_origin: "Alpiq key standard"
+        data_tests:
+          - unique
+          - not_null
+      - name: alpiq_series_name
+        description: "Readable series name following the common naming convention."
+        data_type: varchar
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "<Parameter>.<Location WMO id>.<Measure Type>.<Provider>.<Resolution>."
+          rule_origin: "CDM_Common_Allowed_Values: sheet Naming"
+        data_tests:
+          - unique
+          - not_null
+      - name: provider
+        description: "Weather data provider code."
+        data_type: varchar
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Constant 'FMI' (hard-coded per data product)."
+          rule_origin: "CDM_Common_Allowed_Values"
+        data_tests:
+          - accepted_values:
+              values: ['FMI']
+      - name: parameter
+        description: "Weather parameter in common spelling."
+        data_type: varchar
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Constant 'TEMPERATURE': the only parameter requested from FMI is TA_PT1H_AVG (hourly averaged air temperature). OPEN: confirm the common spelling; when more parameters are added, map them via a seed ref_fmi_value_mapping like ref_dtn_value_mapping."
+          rule_origin: "CDM_Common_Allowed_Values: Vendor Mapping (parameter / FMI)"
+        data_tests:
+          - not_null
+      - name: measure_type
+        description: "Weather measure type."
+        data_type: varchar
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Constant 'OBS': fmi::observations::weather::hourly delivers measured values."
+          rule_origin: "FMI open data stored query"
+        data_tests:
+          - accepted_values:
+              values: ['OBS']
+      - name: member
+        description: "Forecast ensemble member; NULL for FMI observations."
+        data_type: varchar
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Not applicable to FMI observed values."
+          rule_origin: "Weather CDM logical model"
+      - name: resolution
+        description: "Time step of the values as a fixed code."
+        data_type: varchar
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Constant 'H': hourly query (TA_PT1H_AVG)."
+          rule_origin: "CDM_Common_Allowed_Values (resolution: H)"
+        data_tests:
+          - accepted_values:
+              values: ['10MIN','15MIN','30MIN','H','3H','6H','D']
+      - name: unit
+        description: "Unit of the values."
+        data_type: varchar
+        meta:
+          origin: "Source"
+          one_to_one: "No"
+          business_rule: "Field 'unit' of the FMI station object ('degC'). OPEN: the DTN model maps '°C' to the common spelling 'degree Celsius' via ref_dtn_value_mapping; do the same for 'degC' (add an FMI/shared mapping seed) - until then the raw 'degC' is delivered."
+          rule_origin: "CDM_Common_Allowed_Values: Unit Rules (D1)"
+        data_tests:
+          - not_null
+      - name: source_timezone
+        description: "Time zone of the source values; all CDM times are UTC."
+        data_type: varchar
+        meta:
+          origin: "Source"
+          one_to_one: "No"
+          business_rule: "Field 'timezone' of the FMI station object, upper-cased ('UTC'). fmi.py requests and returns UTC."
+          rule_origin: "CDM_Common_Allowed_Values (timezone)"
+      - name: location_wmo_id
+        description: "WMO station identifier from FMI station metadata."
+        data_type: varchar
+        meta:
+          origin: "Source"
+          one_to_one: "Yes"
+          business_rule: "FMI station gml:name with codeSpace ending in /locationcode/wmo, retained as a string to preserve leading zeroes."
+          rule_origin: "FMI open data station metadata"
+        data_tests:
+          - not_null
+      - name: location_fmi_id
+        description: "FMI station identifier (fmisid)."
+        data_type: varchar
+        meta:
+          origin: "Source"
+          one_to_one: "Yes"
+          business_rule: "Field 'fmisid', cast to varchar; retained for traceability and not used as the series location key."
+          rule_origin: "CDM_Common_Allowed_Values (location_key)"
+      - name: location_country
+        description: "Country of the station."
+        data_type: varchar
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Constant 'FI' (ISO 3166-1 alpha-2): all FMI stations are in Finland."
+          rule_origin: "CDM_Common_Allowed_Values (D7)"
+      - name: location_zone
+        description: "Zone, only for area series."
+        data_type: varchar
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Always NULL (station series, no zone)."
+          rule_origin: "CDM_Common_Allowed_Values"
+      - name: location_name
+        description: "Station name." #need to confirm
+        data_type: varchar
+        meta:
+          origin: "Source"
+          one_to_one: "No"
+          business_rule: "Field 'station_name' (English name as configured in fmi.py, e.g. 'Vantaa Helsinki-Vantaa airport'); latest load wins. Finnish name is in tl_fmi_observation_rows.location_name_fi."
+          rule_origin: "DP decision (to confirm)"
+      - name: latitude
+        description: "Latitude of the station (WGS84)."
+        data_type: decimal(9,6)
+        meta:
+          origin: "Source"
+          one_to_one: "No"
+          business_rule: "Field 'location.latitude' in decimal degrees WGS84; latest load wins."
+          rule_origin: "FMI open data"
+      - name: longitude
+        description: "Longitude of the station (WGS84)."
+        data_type: decimal(9,6)
+        meta:
+          origin: "Source"
+          one_to_one: "No"
+          business_rule: "As latitude (field 'location.longitude')."
+          rule_origin: "FMI open data"
+      - name: provider_code
+        description: "Code of the series at the provider."
+        data_type: varchar
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Constant 'FMI'. OPEN: DTN uses the product name from the file name; FMI has no file product name - confirm what AWB uses (legacy path prefix is /AWB/MDC-RT/data/fi/fmi)."
+          rule_origin: "DP decision (to confirm)"
+      - name: description
+        description: "Human readable description of the series."
+        data_type: varchar
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "'FMI averaged hourly air temperature observations (TA_PT1H_AVG), <location name>'."
+          rule_origin: "DP decision (to confirm)"
+      - name: technical_data_source
+        description: "Technical source of the series."
+        data_type: varchar
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Constant 'FMI_OPEN_DATA' (FMI open data WFS)."
+          rule_origin: "DP decision (to confirm)"
+      - name: sys_loadid
+        description: "Load ID of the latest load that touched the series."
+        data_type: bigint
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Highest PSA sys_loadid (YYYYMMDDHHMMSS of the ingestion pipeline) of the loads that contain the series."
+          rule_origin: "CDM design (AWB_WeatherDP_Target_Design, slide 5)"
+      - name: valid_from
+        description: "Start of validity of this series row."
+        data_type: timestamp(6)
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Earliest value_time of the series in the PSA (UTC); observations have no generation time. No change tracking yet: the row is rebuilt each run."
+          rule_origin: "CDM design (AWB_WeatherDP_Target_Design, slide 5)"
+      - name: valid_to
+        description: "End of validity; empty for the current row."
+        data_type: timestamp(6)
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Always NULL while the series row is current."
+          rule_origin: "CDM design (AWB_WeatherDP_Target_Design, slide 5)"
+      - name: is_current
+        description: "Flag for the current version of the series row."
+        data_type: boolean
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Always true (no change tracking yet)."
+          rule_origin: "CDM design (AWB_WeatherDP_Target_Design, slide 5)"
+  - name: f_fmi_weather_observation
+    description: "Weather Observation Value (CDM): one row per series and value time. Internal CDM layer (BUS), read via output port fmi_weather_observation."
+    config:
+      persist_docs: {relation: true, columns: true}
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [sys_bkey, value_time]
+    columns:
+      - name: sys_bkey
+        description: "Series ID, foreign key to the series table."
+        data_type: varchar
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Same rule as Weather Series.sys_bkey, derived from parameter, station, measure type OBS, provider FMI and resolution H of each row."
+          rule_origin: "Alpiq key standard"
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('d_fmi_weather_series')
+              field: sys_bkey
+      - name: value_time
+        description: "Time the value is valid for."
+        data_type: timestamp(6)
+        meta:
+          origin: "Source"
+          one_to_one: "No"
+          business_rule: "Field 'observations[].time' (ISO string without offset) read as UTC timestamp; hourly."
+          rule_origin: "FMI open data (timezone utc)"
+        data_tests:
+          - not_null
+      - name: value
+        description: "Observed value in the unit of the series."
+        data_type: decimal(12,4)
+        meta:
+          origin: "Source"
+          one_to_one: "No"
+          business_rule: "Field 'observations[].temperature' (TA_PT1H_AVG), cast to decimal(12,4). Unit = series unit, no conversion. Hours without a value (NaN/null) are dropped."
+          rule_origin: "FMI open data"
+        data_tests:
+          - not_null
+      - name: ingestion_time
+        description: "Time the row was loaded into the data product."
+        data_type: timestamp(6)
+        meta:
+          origin: "DP generated"
+          one_to_one: "No"
+          business_rule: "Timestamp parsed from PSA sys_loadid (YYYYMMDDHHMMSS, UTC) of the load that wrote the row; the latest load wins if the same (series, value time) was loaded twice."
+          rule_origin: "CDM design (AWB_WeatherDP_Target_Design, slide 5)"
+        data_tests:
+          - not_null
+  - name: d_fmi_awb_series_mapping
+    description: "AWB mapping alpiq_series_id <-> legacy_ts_id, one row per alias. INTERNAL until the mapping location is decided - not part of the output port."
+    config:
+      persist_docs: {relation: true, columns: true}
+    columns:
+      - name: alpiq_series_id
+        description: "Series ID (Weather Series.sys_bkey) the alias belongs to."
+        data_type: varchar
+      - name: alpiq_series_name
+        description: "Series name of the CDM series."
+        data_type: varchar
+      - name: legacy_system
+        description: "Legacy system of the alias: AWB or PGTS."
+        data_type: varchar
+      - name: legacy_path
+        description: "Legacy series path of the alias."
+        data_type: varchar
+      - name: legacy_ts_id
+        description: "Legacy TS-ID (AWB); empty until looked up in AWB."
+        data_type: bigint
+      - name: is_canonical
+        description: "True for the canonical alias (the AWB TS-ID that consumers migrate from)."
+        data_type: boolean
+      - name: status
+        description: "NO_ALIAS if the series has no seed row, TS_ID_PENDING until legacy_ts_id is filled, then CONFIRMED."
+        data_type: varchar
+      - name: proposed_legacy_path
+        description: "Path fmi.py writes today (/AWB/MDC-RT/data/fi/fmi/observation/hourly/<fmisid>/Air temperature); hint for filling the seed, not an alias."
+        data_type: varchar

@@ -1,0 +1,8 @@
+########################################################################################################
+##    This file declares sql queries that help the agent return answers for specific                  ##
+##    questions.  It is used in addition to the schema definitions, table and columnn                 ##
+##    descriptions to provide context for AI search capability.  The more complete the                ##
+##    semantics are, the more accurate the results will be with natural language search.              ##
+##                                                                                                    ##
+##    https://alpiqdigital.atlassian.net/wiki/spaces/DataPlatfo/pages/50220466237/Verified+Queries    ##
+########################################################################################################
